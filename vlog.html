@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ramkesh Reading Vlogs</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Poppins;
+        }
+        
+        body {
+            background: #0f172a;
+            color: white;
+        }
+        /* animated background */
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            background: #0f172a;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 8%;
+            background: #1e293b;
+        }
+        
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+        
+        .filter button {
+            margin-right: 10px;
+            padding: 8px 14px;
+            border: none;
+            background: #ff6b35;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .card {
+            background: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .card:hover {
+            transform: scale(1.05);
+        }
+        
+        .thumb {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+        
+        .info {
+            padding: 15px;
+        }
+        
+        .title {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .meta {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+        }
+        
+        .like {
+            color: #ff6b35;
+            cursor: pointer;
+        }
+        
+        .reader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            overflow: auto;
+            padding: 40px;
+            z-index: 999;
+        }
+        
+        .reader-content {
+            max-width: 800px;
+            margin: auto;
+        }
+        
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 28px;
+            cursor: pointer;
+        }
+        
+        .comments textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 6px;
+        }
+        
+        .comments button {
+            margin-top: 10px;
+            padding: 8px 14px;
+            background: #ff6b35;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .loadmore {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .loadmore button {
+            padding: 10px 20px;
+            background: #ff6b35;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #1e293b;
+            margin-top: 40px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div id="particles-js"></div>
+
+    <header>
+
+        <div class="logo">Ramkesh Reading Vlogs</div>
+
+    </header>
+
+    <div class="container">
+
+        <div class="filter">
+
+            <button onclick="filterPosts('all')">All</button>
+            <button onclick="filterPosts('story')">Story</button>
+            <button onclick="filterPosts('life')">Life</button>
+            <button onclick="filterPosts('knowledge')">Knowledge</button>
+
+        </div>
+
+        <div class="grid" id="postGrid"></div>
+
+        <div class="loadmore">
+            <button onclick="loadMore()">Load More</button>
+        </div>
+
+    </div>
+
+    <div class="reader" id="reader">
+
+        <span class="close" onclick="closePost()">✖</span>
+
+        <div class="reader-content">
+
+            <h1 id="postTitle"></h1>
+
+            <p id="postText"></p>
+
+            <div class="comments">
+
+                <textarea id="commentInput" placeholder="Write a comment"></textarea>
+
+                <button onclick="addComment()">Post Comment</button>
+
+                <div id="commentList"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        /* POSTS */
+
+        const posts = [
+
+            {
+                title: "My School Memories",
+                text: "School life is one of the best phases of life. We learn friendship, discipline and dreams.",
+                img: "https://picsum.photos/400/200",
+                cat: "story"
+            },
+
+            {
+                title: "Village Life",
+                text: "Village life is peaceful and close to nature. Every morning birds sing and people start their day early.",
+                img: "https://picsum.photos/401/200",
+                cat: "life"
+            },
+
+            {
+                title: "Learning Web Development",
+                text: "Web development is one of the most powerful skills today. HTML CSS and JavaScript are the basics.",
+                img: "https://picsum.photos/402/200",
+                cat: "knowledge"
+            },
+
+            {
+                title: "Hard Work Story",
+                text: "Hard work always pays off. If you keep learning daily you will become successful.",
+                img: "https://picsum.photos/403/200",
+                cat: "story"
+            }
+
+        ];
+
+        let visible = 2;
+        let current = "";
+
+        /* CREATE CARD */
+
+        function createCard(p, i) {
+
+            let views = localStorage.getItem("view_post_" + i) || 0;
+            let likes = localStorage.getItem("like_post_" + i) || 0;
+
+            return `
+
+<div class="card" data-cat="${p.cat}" onclick="openPost(${i})">
+
+<img class="thumb" src="${p.img}">
+
+<div class="info">
+
+<div class="title">${p.title}</div>
+
+<div class="meta">${views} views</div>
+
+<div class="like" onclick="event.stopPropagation();likePost(${i})">
+
+❤️ <span id="like_${i}">${likes}</span>
+
+</div>
+
+</div>
+
+</div>
+
+`;
+
+        }
+
+        /* RENDER */
+
+        function render() {
+
+            let grid = document.getElementById("postGrid");
+
+            grid.innerHTML = "";
+
+            posts.slice(0, visible).forEach((p, i) => {
+
+                grid.innerHTML += createCard(p, i);
+
+            });
+
+        }
+
+        render();
+
+        /* LOAD MORE */
+
+        function loadMore() {
+
+            visible += 2;
+
+            render();
+
+        }
+
+        /* OPEN POST */
+
+        function openPost(i) {
+
+            current = i;
+
+            let views = localStorage.getItem("view_post_" + i) || 0;
+            views++;
+
+            localStorage.setItem("view_post_" + i, views);
+
+            document.getElementById("postTitle").innerText = posts[i].title;
+            document.getElementById("postText").innerText = posts[i].text;
+
+            document.getElementById("reader").style.display = "block";
+
+            loadComments();
+
+        }
+
+        /* CLOSE */
+
+        function closePost() {
+
+            document.getElementById("reader").style.display = "none";
+
+        }
+
+        /* LIKE */
+
+        function likePost(i) {
+
+            let count = localStorage.getItem("like_post_" + i) || 0;
+
+            count++;
+
+            localStorage.setItem("like_post_" + i, count);
+
+            document.getElementById("like_" + i).innerText = count;
+
+        }
+
+        /* FILTER */
+
+        function filterPosts(cat) {
+
+            let cards = document.querySelectorAll(".card");
+
+            cards.forEach(c => {
+
+                if (cat == "all" || c.dataset.cat == cat)
+                    c.style.display = "block";
+                else
+                    c.style.display = "none";
+
+            });
+
+        }
+
+        /* COMMENTS */
+
+        function addComment() {
+
+            let text = document.getElementById("commentInput").value;
+
+            if (!text) return;
+
+            let comments = JSON.parse(localStorage.getItem("com_post_" + current) || "[]");
+
+            comments.push(text);
+
+            localStorage.setItem("com_post_" + current, JSON.stringify(comments));
+
+            document.getElementById("commentInput").value = "";
+
+            loadComments();
+
+        }
+
+        function loadComments() {
+
+            let list = document.getElementById("commentList");
+
+            let comments = JSON.parse(localStorage.getItem("com_post_" + current) || "[]");
+
+            list.innerHTML = "";
+
+            comments.forEach(c => {
+
+                list.innerHTML += `<div>💬 ${c}</div>`;
+
+            });
+
+        }
+
+        /* PARTICLES ANIMATION */
+
+        particlesJS("particles-js", {
+
+            particles: {
+
+                number: {
+                    value: 80
+                },
+
+                color: {
+                    value: "#ff6b35"
+                },
+
+                shape: {
+                    type: "circle"
+                },
+
+                opacity: {
+                    value: 0.5
+                },
+
+                size: {
+                    value: 3
+                },
+
+                move: {
+                    enable: true,
+                    speed: 2
+                }
+
+            },
+
+            interactivity: {
+
+                events: {
+                    onhover: {
+                        enable: true,
+                        mode: "repulse"
+                    }
+                }
+
+            }
+
+        });
+    </script>
+
+    <footer>
+
+        © 2026 Ramkesh RS Software Engineer | All Rights Reserved
+
+    </footer>
+
+</body>
+
+</html>
